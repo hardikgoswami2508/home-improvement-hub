@@ -8,7 +8,10 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useEnquiries, useJobs, useProfiles, useQuotes } from "@/lib/api";
 import { gbp, addDaysISO, todayISO } from "@/lib/format";
-import { FileText, PoundSterling, Percent, Hammer } from "lucide-react";
+import { downloadCsv, printPdf, type ExportSection } from "@/lib/export";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { FileText, PoundSterling, Percent, Hammer, FileSpreadsheet, FileDown } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/reports")({
   head: () => ({
@@ -87,12 +90,49 @@ function ReportsPage() {
     };
   }, [enquiries, quotes, jobs, profiles, from, to]);
 
+  const sections: ExportSection[] = [
+    {
+      title: "Summary",
+      headers: ["Metric", "Value"],
+      rows: [
+        ["Total quoted", gbp(r.quoted)],
+        ["Total accepted", gbp(r.acceptedValue)],
+        ["Conversion rate", `${r.conversion}%`],
+        ["Jobs completed", r.completed],
+      ],
+    },
+    { title: "Enquiries by source", headers: ["Source", "Count"], rows: r.bySource.map((x) => [x.name, x.value]) },
+    { title: "Enquiries by status", headers: ["Status", "Count"], rows: r.byStatus.map((x) => [x.name, x.value]) },
+    { title: "Quotes", headers: ["Outcome", "Count"], rows: r.quoteBars.map((x) => [x.name, x.value]) },
+    { title: "Revenue by month", headers: ["Month", "Revenue"], rows: r.revenue.map((x) => [x.name, gbp(x.value)]) },
+    {
+      title: "Salesperson performance",
+      headers: ["Salesperson", "Quotes", "Won", "Win rate", "Won value"],
+      rows: r.people.map((p: any) => [p.name, p.quotes, p.won, `${p.quotes ? Math.round((p.won / p.quotes) * 100) : 0}%`, gbp(p.value)]),
+    },
+  ];
+  const rangeLabel = `${from} to ${to}`;
+
+  const exportCsv = () => {
+    downloadCsv(`reports-${from}-to-${to}.csv`, sections);
+    toast.success("CSV downloaded");
+  };
+  const exportPdf = () => {
+    if (!printPdf(`Business reports — ${rangeLabel}`, `Hartley & Sons Glazing · ${rangeLabel}`, sections)) {
+      toast.error("Please allow pop-ups to export the PDF");
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader title="Reports" description="How the business is doing over the chosen dates." />
       <div className="panel flex flex-wrap items-end gap-4 p-4">
         <div className="space-y-1.5"><Label htmlFor="from">From</Label><Input id="from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></div>
         <div className="space-y-1.5"><Label htmlFor="to">To</Label><Input id="to" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></div>
+        <div className="ml-auto flex gap-2">
+          <Button variant="outline" onClick={exportCsv}><FileSpreadsheet className="mr-2 h-4 w-4" />Export CSV</Button>
+          <Button variant="outline" onClick={exportPdf}><FileDown className="mr-2 h-4 w-4" />Export PDF</Button>
+        </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Total quoted" value={gbp(r.quoted)} icon={FileText} />
