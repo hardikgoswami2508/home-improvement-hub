@@ -97,8 +97,8 @@ function ReportsPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="Total quoted" value={gbp(r.quoted)} icon={FileText} />
         <StatCard label="Total accepted" value={gbp(r.acceptedValue)} icon={PoundSterling} tone="success" />
-        <StatCard label="Conversion rate" value={`${r.conversion}%`} icon={Percent} tone="info" />
-        <StatCard label="Jobs completed" value={r.completed} icon={Hammer} tone="primary" />
+        <StatCard label="Conversion rate" value={`${r.conversion}%`} icon={Percent} tone="default" />
+        <StatCard label="Jobs completed" value={r.completed} icon={Hammer} tone="default" />
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <Chart title="Enquiries by source">

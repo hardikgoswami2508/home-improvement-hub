@@ -33,21 +33,21 @@ function ProfilePage() {
   }, [profile]);
 
   const saveProfile = async () => {
-    if (!profile || !name.trim()) return toast.error("Please enter your name");
+    if (!profile || !name.trim()) { toast.error("Please enter your name"); return; }
     setBusy(true);
     const { error } = await supabase.from("profiles").update({ full_name: name.trim(), phone: phone || null }).eq("id", profile.id);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await refreshProfile();
     toast.success("Profile saved");
   };
 
   const changePw = async () => {
-    if (pw.length < 8) return toast.error("Password must be at least 8 characters");
+    if (pw.length < 8) { toast.error("Password must be at least 8 characters"); return; }
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password: pw });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setPw("");
     toast.success("Password updated");
   };

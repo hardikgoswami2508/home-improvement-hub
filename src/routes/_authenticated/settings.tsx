@@ -63,9 +63,9 @@ function SettingsPage() {
   const roleOf = (uid: string | null) => (roles.some((r: any) => r.user_id === uid && r.role === "admin") ? "admin" : "staff");
   const setRole = async (uid: string, role: string) => {
     const { error: d } = await supabase.from("user_roles").delete().eq("user_id", uid);
-    if (d) return toast.error(d.message);
+    if (d) { toast.error(d.message); return; }
     const { error } = await supabase.from("user_roles").insert({ user_id: uid, role: role as "admin" | "staff" });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries();
     toast.success("Role updated");
   };
@@ -74,13 +74,13 @@ function SettingsPage() {
     <div className="max-w-4xl space-y-6">
       <PageHeader title="Settings" description="Company details used on quotes, and your team." />
       <div className="panel grid gap-4 p-5 sm:grid-cols-2">
-        {[
+        {([
           ["company_name", "Company name"],
           ["phone", "Phone"],
           ["email", "Email"],
           ["vat_number", "VAT number"],
           ["vat_rate", "Default VAT rate (%)"],
-        ].map(([k, l]) => (
+        ] as const).map(([k, l]) => (
           <div key={k} className="space-y-1.5">
             <Label htmlFor={k}>{l}</Label>
             <Input id={k} type={k === "vat_rate" ? "number" : "text"} value={form[k] ?? ""} onChange={(e) => set(k, e.target.value)} />
